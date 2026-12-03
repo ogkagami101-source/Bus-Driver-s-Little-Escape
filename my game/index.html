@@ -573,7 +573,10 @@
   </div>
   <img class="game-border" src="border.png" alt="" aria-hidden="true">
   <audio id="theme-music" autoplay loop preload="auto" aria-hidden="true">
-    <source src="theme music.mp3" type="audio/mpeg">
+    <source src="ocean-theme.wav" type="audio/wav">
+  </audio>
+  <audio id="fish-crowd-cue" preload="auto" aria-hidden="true">
+    <source src="fish-crowd.wav" type="audio/wav">
   </audio>
   <script>
     const sKeyImage = document.querySelector(".key-left");
@@ -589,11 +592,11 @@
     const continueButton = document.querySelector(".continue-button");
     const restartButton = document.querySelector(".restart-button");
     const themeMusic = document.querySelector("#theme-music");
+    const fishCrowdCue = document.querySelector("#fish-crowd-cue");
     const initialFishSwimDuration = 12.5;
-    const fishSpeedupPerCatch = 0.5;
-    const fishSpeedupInterval = 5;
+    const fishSpeedupInterval = 7;
     const fishMilestoneSpeedup = 0.5;
-    const minimumFishSwimDuration = 4;
+    const minimumFishSwimDuration = 2.9;
     const activeKeys = new Set();
     const audioContext = window.AudioContext ? new AudioContext() : null;
     let keySequence = [];
@@ -610,6 +613,18 @@
     let isBubbleSoundHovering = false;
     let isThemeMusicUnavailable = false;
     const startFishMarks = new Set();
+
+    function playFishCrowdCue() {
+      fishCrowdCue.currentTime = 0;
+      const playback = fishCrowdCue.play();
+      if (playback) {
+        playback.catch(error => {
+          if (error.name === "NotAllowedError") return;
+
+          console.error("Could not play fish crowd cue.", error);
+        });
+      }
+    }
 
     function startThemeMusic() {
       if (isThemeMusicUnavailable || !themeMusic.paused) return;
@@ -834,7 +849,6 @@
       const duration = Math.max(
         minimumFishSwimDuration,
         initialFishSwimDuration
-          - fishCaughtCount * fishSpeedupPerCatch
           - milestones * fishMilestoneSpeedup
       );
       fishImage.style.setProperty("--fish-swim-duration", `${duration}s`);
@@ -977,6 +991,7 @@
     startButton.addEventListener("click", () => {
       stopBubbleSoundLoop();
       if (gameStarted) return;
+      playFishCrowdCue();
       if (startScreen.classList.contains("is-failed")) {
         startGame();
         return;
