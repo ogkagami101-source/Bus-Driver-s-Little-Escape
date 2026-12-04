@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Blank Canvas</title>
+  <title>FiSh Game</title>
   <style>
     @font-face {
-      font-family: "Lane Narrow";
+      font-family: "JinJay";
       src: url("JinJay-Regular.otf") format("opentype");
       font-style: normal;
       font-weight: 100 900;
@@ -15,7 +15,7 @@
 
     body {
       margin: 0;
-      font-family: "Lane Narrow", sans-serif;
+      font-family: "JinJay", sans-serif;
       cursor: url("fishy.png") 48 14, auto;
     }
 
@@ -89,7 +89,7 @@
       border-radius: 6.029px;
       background: #fff;
       color: #000;
-      font: 500 18.991px "Lane Narrow", sans-serif;
+      font: 500 18.991px "JinJay", sans-serif;
       letter-spacing: 1.055px;
       pointer-events: none;
       user-select: none;
@@ -234,6 +234,57 @@
       animation: border-boil 1.2s steps(2, end) infinite;
     }
 
+    .home-link {
+      position: fixed;
+      top: 0.75rem;
+      right: 0.75rem;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 3.75rem;
+      padding: 0.25rem;
+      border: 1px solid #add8e6;
+      border-radius: 0.5rem;
+      background: rgba(89, 86, 113, 0.94);
+      color: #fff;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 160ms ease;
+    }
+
+    .home-link img {
+      display: block;
+      width: 3.25rem;
+      height: 3.25rem;
+      object-fit: contain;
+      transition: transform 160ms ease;
+    }
+
+    .home-link .exit-label {
+      max-height: 0;
+      overflow: hidden;
+      font: 600 0.85rem/1.2 "JinJay", sans-serif;
+      opacity: 0;
+      transition: max-height 160ms ease, opacity 160ms ease;
+    }
+
+    .home-link:hover .exit-label,
+    .home-link:focus-visible .exit-label {
+      max-height: 1.2rem;
+      opacity: 1;
+    }
+
+    .home-link:hover img,
+    .home-link:focus-visible img {
+      transform: scale(1.08);
+    }
+
+    .home-link:focus-visible {
+      outline: 3px solid #ffd700;
+      outline-offset: 3px;
+    }
+
     @keyframes border-boil {
       0%, 100% {
         transform: translate(0, 0) scale(1.008);
@@ -294,7 +345,7 @@
       box-shadow: none;
       color: #fff;
       text-align: center;
-      font-family: "Lane Narrow", sans-serif;
+      font-family: "JinJay", sans-serif;
       flex-direction: column;
       align-items: center;
       gap: 12px;
@@ -413,7 +464,7 @@
       border: 0;
       background: transparent;
       color: #fff;
-      font: 500 16px "Lane Narrow", sans-serif;
+      font: 500 16px "JinJay", sans-serif;
       letter-spacing: 2px;
       text-decoration: underline;
       cursor: url("fishy.png") 48 14, auto;
@@ -455,7 +506,7 @@
       left: 50%;
       transform: translateX(-50%);
       color: #fff;
-      font: 500 20px "Lane Narrow", sans-serif;
+      font: 500 20px "JinJay", sans-serif;
       letter-spacing: 1px;
       white-space: nowrap;
     }
@@ -471,7 +522,7 @@
       left: 50%;
       transform: translateX(-50%);
       color: #fff;
-      font: 500 20px "Lane Narrow", sans-serif;
+      font: 500 20px "JinJay", sans-serif;
       letter-spacing: 1px;
       white-space: nowrap;
     }
@@ -493,7 +544,7 @@
       background: #000;
       color: #fff;
       box-shadow: 0 5.714px 20px rgba(0, 0, 0, 0.35);
-      font: 400 clamp(20px, 3.571vw, 37.143px) "Lane Narrow", sans-serif;
+      font: 400 clamp(20px, 3.571vw, 37.143px) "JinJay", sans-serif;
       letter-spacing: 8.1648px;
       cursor: url("fishy.png") 48 14, auto;
       transition: transform 150ms ease, background-color 150ms ease, color 150ms ease, letter-spacing 180ms ease;
@@ -630,6 +681,10 @@
   </style>
 </head>
 <body>
+  <a class="home-link" href="../index.html" aria-label="Exit to game selection" title="Exit">
+    <img src="../bus-game/tfl.png" alt="">
+    <span class="exit-label" aria-hidden="true">Exit</span>
+  </a>
   <canvas></canvas>
   <img class="key key-left" src="new s.png" alt="S key">
   <img class="fisher" src="chill.png" alt="Fisher">
