@@ -177,7 +177,7 @@
 
     .fish {
       position: fixed;
-      top: 87%;
+      top: 90%;
       left: 0;
       height: min(32vh, 320px);
       width: auto;
@@ -282,6 +282,7 @@
       gap: 24px;
     }
 
+    .mode-screen,
     .instruction-screen {
       display: none;
       box-sizing: border-box;
@@ -299,9 +300,49 @@
       gap: 12px;
     }
 
+    .mode-screen h1,
     .instruction-screen h1 {
       margin: 0;
       font-size: clamp(24px, 4vw, 36px);
+    }
+
+    .mode-screen > p {
+      margin: 0;
+      font-size: clamp(17px, 2.2vw, 25px);
+    }
+
+    .mode-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      width: 100%;
+    }
+
+    .mode-button {
+      display: grid;
+      gap: 8px;
+      padding: 14px;
+      font-size: clamp(20px, 2.8vw, 28px);
+      letter-spacing: 2px;
+    }
+
+    .start-screen .mode-button {
+      border: 2px solid #add8e6;
+      background: #595671;
+      color: #fff;
+    }
+
+    .start-screen .mode-button:hover {
+      border-color: #fff;
+      background: #add8e6;
+      color: #595671;
+      letter-spacing: 2px;
+    }
+
+    .mode-button span {
+      font-size: clamp(14px, 1.8vw, 19px);
+      letter-spacing: 0;
+      line-height: 1.25;
     }
 
     .instruction-list {
@@ -320,6 +361,14 @@
       font-size: clamp(17px, 2.8vw, 27px);
     }
 
+    .start-screen.show-modes .start-content {
+      display: none;
+    }
+
+    .start-screen.show-modes .mode-screen {
+      display: flex;
+    }
+
     .start-screen.show-instructions .start-content {
       display: none;
     }
@@ -334,6 +383,7 @@
       backdrop-filter: none;
     }
 
+    .start-screen.is-failed .mode-screen,
     .start-screen.is-failed .instruction-screen {
       display: none;
     }
@@ -522,6 +572,7 @@
       filter: none;
     }
 
+    .mode-screen,
     .instruction-screen,
     .fish-caught,
     .start-screen .start-button:not(.title-start-button) {
@@ -542,10 +593,10 @@
 
     @keyframes fish-bob {
       0%, 100% {
-        top: calc(87% - 6px);
+        top: calc(90% - 6px);
       }
       50% {
-        top: calc(87% + 6px);
+        top: calc(90% + 6px);
       }
     }
 
@@ -598,14 +649,23 @@
       <div class="high-score-summary" role="status">high score: <span id="high-score">0</span></div>
       <button class="restart-button" type="button">restart</button>
     </div>
+    <section class="mode-screen" aria-labelledby="mode-title">
+      <h1 id="mode-title">Choose your mode</h1>
+      <p>Pick a difficulty before you start fishing.</p>
+      <div class="mode-options">
+        <button class="start-button mode-button" type="button" data-mode="casual">
+          Casual
+          <span>Shorter combinations and a slower fish.</span>
+        </button>
+        <button class="start-button mode-button" type="button" data-mode="hard">
+          Hard
+          <span>Longer combinations and a faster fish.</span>
+        </button>
+      </div>
+    </section>
     <section class="instruction-screen" aria-labelledby="instructions-title">
       <h1 id="instructions-title">How to play</h1>
       <ol class="instruction-list">
-        <li>Watch the S and F keys shown in the sequence at the top.</li>
-        <li>Press S and F in the same order before the fish swims away.</li>
-        <li>Complete the sequence to catch the fish and increase your score.</li>
-        <li>A wrong key or an escaped fish ends the game.</li>
-        <li>Catch more fish to face faster swims and longer sequences.</li>
       </ol>
       <button class="start-button continue-button" type="button">continue</button>
     </section>
@@ -629,19 +689,47 @@
     const highScoreStorageKey = "fish-catching-high-score";
     const startScreen = document.querySelector(".start-screen");
     const startButton = document.querySelector(".start-button");
+    const modeButtons = document.querySelectorAll(".mode-button");
+    const instructionsTitle = document.querySelector("#instructions-title");
+    const instructionList = document.querySelector(".instruction-list");
     const continueButton = document.querySelector(".continue-button");
     const restartButton = document.querySelector(".restart-button");
     const themeMusic = document.querySelector("#theme-music");
     const fishCrowdCue = document.querySelector("#fish-crowd-cue");
-    const initialFishSwimDuration = 12.5;
-    const fishSpeedupInterval = 7;
-    const fishMilestoneSpeedup = 1;
     const minimumFishSwimDuration = 2.9;
     const sequenceLengthIncreaseStart = 7;
     const sequenceLengthInterval = 5;
-    const initialMinimumSequenceLength = 1;
-    const initialMaximumSequenceLength = 12;
     const maximumSequenceLength = 18;
+    const gameModes = {
+      casual: {
+        label: "Casual",
+        initialFishSwimDuration: 12.5,
+        fishCatchSpeedup: 0.25,
+        initialMinimumSequenceLength: 1,
+        initialMaximumSequenceLength: 12,
+        instructions: [
+          "Watch the S and F keys shown in the sequence at the top.",
+          "Press the keys in the same order before the fish swims away.",
+          "Complete the sequence to catch the fish and increase your score.",
+          "A wrong key or an escaped fish ends the game.",
+          "Casual starts with shorter sequences and a slower fish; the challenge increases as you catch more fish.",
+        ],
+      },
+      hard: {
+        label: "Hard",
+        initialFishSwimDuration: 9.5,
+        fishCatchSpeedup: 0.35,
+        initialMinimumSequenceLength: 4,
+        initialMaximumSequenceLength: 16,
+        instructions: [
+          "Watch the S and F keys shown in the sequence at the top.",
+          "Press the keys in the same order before the fish swims away.",
+          "Complete the sequence to catch the fish and increase your score.",
+          "A wrong key or an escaped fish ends the game.",
+          "Hard starts with longer sequences and a faster fish, and both get tougher as you catch more fish.",
+        ],
+      },
+    };
     const activeKeys = new Set();
     const audioContext = window.AudioContext ? new AudioContext() : null;
     let keySequence = [];
@@ -649,6 +737,7 @@
     let isCompleting = false;
     let isRevealing = true;
     let gameStarted = false;
+    let selectedGameMode = "casual";
     let fishCaughtCount = 0;
     let fisherResetTimer = null;
     let lastTrailX = 0;
@@ -929,11 +1018,10 @@
     }
 
     function updateFishSwimSpeed() {
-      const milestones = Math.floor(fishCaughtCount / fishSpeedupInterval);
+      const mode = gameModes[selectedGameMode];
       const duration = Math.max(
         minimumFishSwimDuration,
-        initialFishSwimDuration
-          - milestones * fishMilestoneSpeedup
+        mode.initialFishSwimDuration - fishCaughtCount * mode.fishCatchSpeedup
       );
       fishImage.style.setProperty("--fish-swim-duration", `${duration}s`);
     }
@@ -947,14 +1035,15 @@
 
     function createKeySequence() {
       randomizeFishColor();
+      const mode = gameModes[selectedGameMode];
       const difficultyIncrease = Math.min(
         fishCaughtCount < sequenceLengthIncreaseStart
           ? 0
           : Math.floor((fishCaughtCount - sequenceLengthIncreaseStart) / sequenceLengthInterval) + 1,
-        maximumSequenceLength - initialMaximumSequenceLength
+        maximumSequenceLength - mode.initialMaximumSequenceLength
       );
-      const minimumLength = initialMinimumSequenceLength + difficultyIncrease;
-      const maximumLength = initialMaximumSequenceLength + difficultyIncrease;
+      const minimumLength = mode.initialMinimumSequenceLength + difficultyIncrease;
+      const maximumLength = mode.initialMaximumSequenceLength + difficultyIncrease;
       const length = Math.floor(Math.random() * (maximumLength - minimumLength + 1)) + minimumLength;
       keySequence = Array.from({ length }, () => Math.random() < 0.5 ? "s" : "f");
       sequenceProgress = 0;
@@ -1025,6 +1114,24 @@
       failureFishCountDisplay.textContent = String(fishCaughtCount);
     }
 
+    function selectGameMode(modeName) {
+      const mode = gameModes[modeName];
+      if (!mode) {
+        console.error(`Unknown game mode: ${modeName}`);
+        return;
+      }
+
+      selectedGameMode = modeName;
+      instructionsTitle.textContent = `How to play - ${mode.label}`;
+      instructionList.replaceChildren(...mode.instructions.map(instruction => {
+        const item = document.createElement("li");
+        item.textContent = instruction;
+        return item;
+      }));
+      startScreen.classList.remove("show-modes");
+      startScreen.classList.add("show-instructions");
+    }
+
     function handleSequenceKey(key) {
       if (isCompleting || isRevealing) return;
 
@@ -1055,6 +1162,7 @@
       failureFishCountDisplay.textContent = "0";
       startScreen.classList.remove("is-failed");
       startScreen.classList.remove("show-instructions");
+      startScreen.classList.remove("show-modes");
       document.body.classList.remove("game-failed");
       document.body.classList.add("game-started");
       startScreen.classList.add("is-dismissed");
@@ -1078,7 +1186,7 @@
       updateFishSwimSpeed();
       fishCaughtCountDisplay.textContent = "0";
       failureFishCountDisplay.textContent = "0";
-      startScreen.classList.remove("is-failed", "is-dismissed", "show-instructions");
+      startScreen.classList.remove("is-failed", "is-dismissed", "show-modes", "show-instructions");
       document.body.classList.remove("game-started", "game-failed");
       setTitleStartButton();
     }
@@ -1093,9 +1201,12 @@
         startGame();
         return;
       }
-      startScreen.classList.add("show-instructions");
+      startScreen.classList.add("show-modes");
     });
 
+    modeButtons.forEach(button => {
+      button.addEventListener("click", () => selectGameMode(button.dataset.mode));
+    });
     continueButton.addEventListener("mouseenter", startBubbleSoundLoop);
     continueButton.addEventListener("mouseleave", stopBubbleSoundLoop);
     startButton.addEventListener("mouseenter", () => {
